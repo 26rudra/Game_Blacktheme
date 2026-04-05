@@ -13,6 +13,17 @@
             --card-front: #ffffff;
             --text-color: #333333;
             --success-color: #4caf50;
+            --control-bg: #ffffff;
+        }
+
+        /* Dark mode variables */
+        :root.dark-mode {
+            --primary-color: #64b5f6;
+            --background-color: #121212;
+            --card-back: #1565c0;
+            --card-front: #1e1e1e;
+            --text-color: #ffffff;
+            --control-bg: #1e1e1e;
         }
 
         * {
@@ -54,7 +65,7 @@
             justify-content: space-around;
             flex-wrap: wrap;
             gap: 1rem;
-            background: white;
+            background: var(--control-bg);
             padding: 1rem;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -173,7 +184,8 @@
         }
 
         .modal-content {
-            background: white;
+            background: var(--control-bg);
+            color: var(--text-color);
             padding: 2rem;
             border-radius: 8px;
             text-align: center;
@@ -190,12 +202,35 @@
         .scores-list {
             max-width: 600px;
             margin: 1rem auto;
-            background: white;
+            background: var(--control-bg);
             padding: 1rem;
             border-radius: 8px;
         }
 
-        /* Responsive design adjustments */
+        /* Dark mode toggle button */
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .dark-mode-toggle:hover {
+            transform: scale(1.1);
+        }
         @media (max-width: 600px) {
             .controls {
                 flex-direction: column;
@@ -213,6 +248,7 @@
     </style>
 </head>
 <body>
+    <button class="dark-mode-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
     <div class="container">
         <!-- Game header with title and instructions -->
         <header class="header">
@@ -263,6 +299,33 @@
     </div>
 
     <script>
+        // Dark Mode Toggle
+        const darkModeToggle = document.querySelector('.dark-mode-toggle');
+        const htmlElement = document.documentElement;
+
+        // Check for saved dark mode preference or system preference
+        function initDarkMode() {
+            const savedMode = localStorage.getItem('darkMode');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedMode === 'enabled' || (savedMode === null && prefersDark)) {
+                htmlElement.classList.add('dark-mode');
+                darkModeToggle.textContent = '☀️';
+            } else {
+                darkModeToggle.textContent = '🌙';
+            }
+        }
+
+        darkModeToggle.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark-mode');
+            const isDarkMode = htmlElement.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+            darkModeToggle.textContent = isDarkMode ? '☀️' : '🌙';
+        });
+
+        // Initialize dark mode on page load
+        initDarkMode();
+
         // Game state management
         const gameState = {
             moves: 0,
